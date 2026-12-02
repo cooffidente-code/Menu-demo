@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menú — Demo</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #faf7f2; color: #222; }
+  header { background: #1f3d2b; color: #fff; padding: 28px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 28px; }
+  header p { margin: 6px 0 0; opacity: .85; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px; }
+  .plato { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .plato h2 { margin: 0 0 4px; font-size: 20px; }
+  .plato p { margin: 0 0 8px; color: #555; }
+  .precio { font-weight: bold; font-size: 18px; color: #1f3d2b; }
+  #estado { text-align: center; color: #888; font-size: 13px; margin-top: 18px; }
+  .vacio { text-align: center; color: #888; padding: 30px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Menú</h1>
+  <p>Demo — los platillos se actualizan solos cada 10 segundos</p>
+</header>
+<main>
+  <div id="menu"><p class="vacio">Cargando menú…</p></div>
+  <p id="estado"></p>
+</main>
+<script>
+const SCRIPT_URL = "PEGA_AQUI_TU_URL";
+async function cargarMenu() {
+  try {
+    const r = await fetch(SCRIPT_URL);
+    const data = await r.json();
+    const visibles = (data.dishes || []).filter(d => d.habilitado);
+    const cont = document.getElementById("menu");
+    if (!visibles.length) {
+      cont.innerHTML = '<p class="vacio">Por el momento no hay platillos disponibles.</p>';
+    } else {
+      cont.innerHTML = visibles.map(d =>
+        '<div class="plato"><h2>' + d.nombre + '</h2><p>' + (d.descripcion || "") + '</p><span class="precio">$' + d.precio + '</span></div>'
+      ).join("");
+    }
+    document.getElementById("estado").textContent = "Última actualización: " + new Date().toLocaleTimeString("es-MX");
+  } catch (e) {
+    document.getElementById("menu").innerHTML = '<p class="vacio">No se pudo cargar el menú. Intenta de nuevo en un momento.</p>';
+  }
+}
+cargarMenu();
+setInterval(cargarMenu, 10000);
+</script>
+</body>
+</html>

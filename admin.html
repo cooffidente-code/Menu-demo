@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrador del menú — Demo</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; background: #f4f4f4; color: #222; }
+  header { background: #333; color: #fff; padding: 22px 20px; text-align: center; }
+  header h1 { margin: 0; font-size: 24px; }
+  header p { margin: 6px 0 0; opacity: .85; }
+  main { max-width: 560px; margin: 0 auto; padding: 20px; }
+  .plato { background: #fff; border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .plato h2 { margin: 0 0 4px; font-size: 18px; }
+  .plato p { margin: 0; color: #555; font-size: 14px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 20px; margin-top: 6px; }
+  .on { background: #dcf5e3; color: #1c7a3a; }
+  .off { background: #eee; color: #888; }
+  button { border: none; border-radius: 8px; padding: 10px 14px; font-size: 14px; cursor: pointer; background: #1f3d2b; color: #fff; white-space: nowrap; }
+  button.apagar { background: #b3261e; }
+  #estado { text-align: center; color: #888; font-size: 13px; margin-top: 18px; }
+  .link { text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Administrador del menú</h1>
+  <p>Demo — prende o apaga platillos y se refleja en el menú</p>
+</header>
+<main>
+  <div id="lista"><p style="text-align:center;color:#888">Cargando platillos…</p></div>
+  <p class="link"><a href="index.html">Ver el menú</a></p>
+  <p id="estado"></p>
+</main>
+<script>
+const SCRIPT_URL = "PEGA_AQUI_TU_URL";
+async function cargar() {
+  const r = await fetch(SCRIPT_URL);
+  const data = await r.json();
+  const cont = document.getElementById("lista");
+  cont.innerHTML = (data.dishes || []).map(d =>
+    '<div class="plato"><div><h2>' + d.nombre + ' — $' + d.precio + '</h2><p>' + (d.descripcion || "") + '</p>' +
+    '<span class="badge ' + (d.habilitado ? "on" : "off") + '">' + (d.habilitado ? "Habilitado" : "Deshabilitado") + '</span></div>' +
+    '<button class="' + (d.habilitado ? "apagar" : "") + '" onclick="cambiar(' + d.row + ',' + (!d.habilitado) + ')">' + (d.habilitado ? "Deshabilitar" : "Habilitar") + '</button></div>'
+  ).join("");
+  document.getElementById("estado").textContent = "Actualizado: " + new Date().toLocaleTimeString("es-MX");
+}
+async function cambiar(row, habilitado) {
+  document.getElementById("estado").textContent = "Guardando…";
+  await fetch(SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({ row: row, habilitado: habilitado })
+  });
+  await new Promise(r => setTimeout(r, 800));
+  cargar();
+}
+cargar();
+</script>
+</body>
+</html>
